@@ -25,8 +25,8 @@ const rabbitMQConfig = {
 
   // Exchange configurations
   exchanges: {
-    formSubmission: {
-      name: "form_submission_exchange",
+    matchingServiceExchange: {
+      name: "matching_service_exchange",
       type: EXCHANGE_TYPES.DIRECT,
       options: {
         durable: true,
@@ -37,25 +37,31 @@ const rabbitMQConfig = {
 
   // Queue configurations
   queues: {
-    formSubmission: {
-      name: "form_submission_queue",
+    matchingServiceQueue: {
+      name: "matching_service_queue",
       options: {
         durable: true,
-        deadLetterExchange: "form_submission_dlx",
+        deadLetterExchange: "matching_service_dlx",
         messageTtl: 86400000, // 24 hours
       },
       bindings: [
         {
-          exchange: "form_submission_exchange",
-          routingKey: "form.submitted",
+          exchange: "matching_service_exchange",
+          routingKey: "user.matched",
         },
       ],
     },
   },
 
   channels: {
-    formSubmission: {
-      name: "form_submission_channel",
+    consumerChannel: {
+      name: "matching_service_consumer_channel",
+      options: {
+        durable: true,
+      },
+    },
+    publisherChannel: {
+      name: "matching_service_publisher_channel",
       options: {
         durable: true,
       },
@@ -68,12 +74,12 @@ const rabbitMQConfig = {
     noAck: false, // Manual acknowledgments
   },
 
-  // Dead letter exchange for form submission
-  formSubmissionDeadLetterExchange: {
-    name: "form_submission_dlx",
+  // Dead letter exchange for matching service
+  matchingServiceDeadLetterExchange: {
+    name: "matching_service_dlx",
     type: EXCHANGE_TYPES.DIRECT,
-    queue: "form_submission_dlq",
-    routingKey: "failed.form.submission",
+    queue: "matching_service_dlq",
+    routingKey: "failed.matching.service",
     queueOptions: {
       durable: true,
       messageTtl: 604800000, // 7 days for DLQ
