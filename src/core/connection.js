@@ -56,8 +56,6 @@ class RabbitMQConnection {
     });
   }
 
-  // ... rest of the methods with similar logging pattern updates ...
-
   async _handleReconnect() {
     if (this.isConnecting) return;
 
@@ -107,7 +105,7 @@ class RabbitMQConnection {
     const channel = await this.createChannel("dlx-setup");
 
     const { name, type, queue, routingKey, queueOptions } =
-      rabbitMQConfig.formSubmissionDeadLetterExchange;
+      rabbitMQConfig.deadLetterExchange;
 
     // Create dead letter exchange
     await channel.assertExchange(name, type, {
@@ -191,7 +189,7 @@ class RabbitMQConnection {
     }
 
     try {
-      const channel = await this.connection.createChannel();
+      const channel = await this.connection.createChannel(name);
       this.channels.set(name, channel);
 
       channel.on("error", (error) => {

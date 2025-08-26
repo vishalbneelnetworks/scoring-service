@@ -49,21 +49,11 @@ class Broker {
 
       const routingKey = bindings[0].routingKey;
 
-      const channel = await this.connection.createChannel(
-        publisherChannel.name
-      );
-      await channel.assertExchange(
-        matchingServiceExchange.name,
-        matchingServiceExchange.type,
-        {
-          durable: true,
-        }
-      );
-
-      await channel.publish(
+      await this.connection.publish(
+        publisherChannel.name,
         matchingServiceExchange.name,
         routingKey,
-        Buffer.from(JSON.stringify(message))
+        message
       );
     } catch (error) {
       safeLogger.error("Failed to publish to queue:", error);

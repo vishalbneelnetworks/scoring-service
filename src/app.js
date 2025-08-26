@@ -1,5 +1,4 @@
 import express from "express";
-import { errorHandler } from "./utils/errorHandler.js";
 
 const app = express();
 
@@ -15,5 +14,4 @@ app.use((req, res) => {
   res.status(404).json({ message: "no route found" });
 });
 
-app.use(errorHandler);
 export default app;
